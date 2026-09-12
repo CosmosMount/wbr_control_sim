@@ -36,3 +36,21 @@ visualizer: http://localhost:2000
 ```
 
 浏览器打开该地址即可查看姿态、命令/里程计、腿部几何、气弹簧/接触力、虚拟力矩和电机力矩曲线。
+
+控制优化的方案依据、生效改动、实验开关和验证边界见
+[控制方案优化实施说明](控制方案优化实施说明.md)。默认保留十状态 LQR 和并联 VMC，
+加入连续驾驶参考、协调支撑目标、关节可行力分配以及估计/故障修复。
+
+已根据新增 MJCF 接入高度／Roll **MPC + LESO**，并校准杆长、零位、气弹簧几何及电机限幅。
+[LESO 与 MPC 接入说明](LESO与MPC接入说明.md) 包含模型、消融结果、复现命令与验证边界。
+`config/robots/wbr_mjcf.yaml` 默认以 `shadow` 计算诊断；`advanced_support.mode: active`
+启用支撑输出，`mpc_enabled` / `leso_enabled` 可独立开关。原 `wbr.yaml` 默认关闭新模块。
+已完成算法回归及 MuJoCo 高度／Roll 测试台验证，完整自由机身平衡仍待验证。
+
+不依赖 SDK/eCAL 的算法回归测试：
+
+```sh
+cmake -S . -B build/algorithm-tests -G Ninja -DWBR_ALGORITHM_ONLY=ON -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build/algorithm-tests
+ctest --test-dir build/algorithm-tests --output-on-failure
+```

@@ -5,10 +5,20 @@ timestep: 0.001
 
 control:
   force_relax: false
+  advanced_support:
+    mode: disabled # Use wbr_mjcf.yaml for the MJCF-derived experimental model.
   imu_offset_x: 0.2
   command:
     max_velocity: 0.8
     max_yaw_rate: 1.5
+    max_accel: 1.0
+    max_decel: 1.5
+    max_yaw_accel: 0.6
+    max_position_error: 0.25
+  # Enable individually after closed-loop validation on the current model.
+  experiments:
+    lqr_blend_width: 0.0
+    height_projection: false
   motor_zero_rad: [-0.06, -0.20, 0, 0.06, 0.20, 0]
   pid:
     leg:

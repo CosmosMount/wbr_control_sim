@@ -7,6 +7,7 @@
 #include <wbr_control/controller/chassis_fsm.hpp>
 #include <wbr_control/controller/imu_fusion.hpp>
 #include <wbr_control/controller/leg.hpp>
+#include <wbr_control/controller/sample_clock.hpp>
 
 #include <algorithm>
 #include <cstdio>
@@ -58,6 +59,7 @@ int main(int argc, char** argv)
     controller::leg_controller right(false, 3, 4, cfg.chassis);
     controller::odometry odometry;
     controller::chassis_fsm fsm;
+    controller::sample_clock sample_clock;
     mahony.reset();
     fusion.reset(cfg.chassis);
     fsm.init(cfg.chassis);
@@ -73,6 +75,7 @@ int main(int argc, char** argv)
         if (!transport.wait(state, keyboard, tick, reset)) continue;
         if (reset)
         {
+            sample_clock.reset();
             mahony.reset();
             fusion.reset(cfg.chassis);
             pendulum = {};
@@ -83,7 +86,8 @@ int main(int argc, char** argv)
         }
         wbr_control::telemetry sample{};
         const auto command = wbr_control::run_controller(state, keyboard, cfg, mahony, fusion, pendulum,
-                                                          left, right, odometry, fsm, &sample);
+                                                          left, right, odometry, fsm, &sample,
+                                                          sample_clock.accept(state.time, cfg.chassis.control_dt));
         if (++visualizer_divider >= visualizer_divider_limit)
         {
             visualizer_divider = 0;

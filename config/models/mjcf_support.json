@@ -1,0 +1,54 @@
+{
+  "source": "mjmodel.xml",
+  "sha256": "63b1f6b22ec356bcf28f0f631413874c16a75c6fc644606d3254dfe7838fc0a0",
+  "model_kind": "frozen_home_rigid_supported_assembly",
+  "state": [
+    "height_m",
+    "height_rate_m_s",
+    "roll_rad",
+    "roll_rate_rad_s"
+  ],
+  "input": [
+    "left_total_vertical_support_N",
+    "right_total_vertical_support_N"
+  ],
+  "total_mass_kg": 16.015128927965442,
+  "supported_mass_kg": 15.518916213338075,
+  "supported_com_m": [
+    -0.01639200887794648,
+    0.0036175206123072534,
+    0.1714120200781683
+  ],
+  "roll_inertia_kg_m2": 0.48400286720153385,
+  "half_track_m": 0.22455,
+  "home_height_m": 0.06539334026556619,
+  "gravity_m_s2": 9.81,
+  "actuator_limits_Nm": {
+    "ljoint1": 20.0,
+    "ljoint4": 20.0,
+    "lwheel": 5.2,
+    "rjoint1": 20.0,
+    "rjoint4": 20.0,
+    "rwheel": 5.2
+  },
+  "spring_force_range_N": [
+    250.0,
+    385.0
+  ],
+  "spring_stiffness_N_m": 1800.0,
+  "spring_damping_N_s_m": 4.0,
+  "spring_force_at_0_12m_N": 250.0,
+  "loop_residual_m": {
+    "Left_loop1": 0.006653928357822994,
+    "Left_loop2": 0.012934551206839331,
+    "Right_loop1": 0.006653928357822994,
+    "Right_loop2": 0.012934551206839331
+  },
+  "assumptions": [
+    "Both wheels contact locally level ground",
+    "Small roll and slow leg reconfiguration",
+    "Wheel masses excluded from supported assembly",
+    "Locked-posture inertia is an approximation",
+    "Force mapping must be checked against closed-chain MuJoCo Jacobians before active deployment"
+  ]
+}

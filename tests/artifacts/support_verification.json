@@ -1,0 +1,384 @@
+{
+  "mjcf_sha256": "63b1f6b22ec356bcf28f0f631413874c16a75c6fc644606d3254dfe7838fc0a0",
+  "qp_comparison": [
+    {
+      "state": [
+        0.24,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cpp_force": [
+        91.11953735351562,
+        91.12103271484375
+      ],
+      "scipy_force": [
+        91.12028396099944,
+        91.12028396099981
+      ],
+      "max_first_force_difference_N": 0.0007487538439363561,
+      "cpp_iterations": 210.0
+    },
+    {
+      "state": [
+        0.25,
+        0.04,
+        0.04,
+        -0.08
+      ],
+      "cpp_force": [
+        61.12015914916992,
+        80.20128631591797
+      ],
+      "scipy_force": [
+        61.120283960999885,
+        80.2015105133599
+      ],
+      "max_first_force_difference_N": 0.0002241974419376902,
+      "cpp_iterations": 88.0
+    },
+    {
+      "state": [
+        0.18,
+        -0.03,
+        -0.05,
+        0.1
+      ],
+      "cpp_force": [
+        91.12101745605469,
+        80.54486083984375
+      ],
+      "scipy_force": [
+        91.12028396100523,
+        80.54386359543138
+      ],
+      "max_first_force_difference_N": 0.0009972444123746982,
+      "cpp_iterations": 242.0
+    }
+  ],
+  "mjcf_audit": {
+    "mujoco_version": "3.13.0",
+    "home_constraint_residual_m": 0.009944665742937217,
+    "xml_geometry_parameters": [
+      0.21499993617117658,
+      0.25400023435619107,
+      -0.08443473357703662,
+      -0.23404081332242455,
+      0.08443473357703662,
+      0.23404081332242455,
+      0.01624596392279156,
+      -0.04463539684373908,
+      0.049638607190807434,
+      0.006000116590927284,
+      0.020000000000000004
+    ],
+    "poses": [
+      {
+        "requested_height_m": 0.18,
+        "requested_alpha_rad": 0,
+        "constraint_and_target_residual_m": 1.2236933688569707e-11,
+        "joint_positions": {
+          "ljoint1": 0.0988751380108768,
+          "llink1child1joint": -0.2797769610354758,
+          "lwheel": 0.0,
+          "ljoint4": -0.4173539613906427,
+          "llink4child1joint": 0.2797769231949671,
+          "llink4child2joint": -0.043325167840496503,
+          "llink4child3joint": 0.27977735136142046,
+          "rjoint1": -0.09887513801081857,
+          "rlink1child1joint": 0.27977696103544986,
+          "rwheel": 0.0,
+          "rjoint4": 0.4173539613911058,
+          "rlink4child1joint": -0.2797769231952909,
+          "rlink4child2joint": 0.04332516784071946,
+          "rlink4child3joint": -0.2797773513617303
+        },
+        "motor_q": [
+          0.0988751380108768,
+          -0.4173539613906427,
+          0.0,
+          -0.09887513801081857,
+          0.4173539613911058,
+          0.0
+        ],
+        "mjcf_leg_length_m": [
+          0.18000000001223693,
+          0.18000000001223146
+        ],
+        "controller_leg_length_m": [
+          0.18568433821201324,
+          0.18568433821201324
+        ],
+        "controller_alpha_rad": [
+          0.029239296913146973,
+          0.029239296913146973
+        ],
+        "controller_geometry_valid": [
+          true,
+          true
+        ],
+        "calibrated_length_m": [
+          0.1800004541873932,
+          0.1800004541873932
+        ],
+        "calibrated_alpha_rad": [
+          1.7881393432617188e-06,
+          1.7881393432617188e-06
+        ],
+        "vmc_jacobian_max_error": 7.653401651319669e-07,
+        "mjcf_spring_generalized": [
+          59.90952601010469,
+          7.622936904086877e-10
+        ],
+        "controller_spring_axis_force": 59.90970230102539,
+        "supported_mass_kg": 15.518916213338077,
+        "locked_roll_inertia_kg_m2": 0.4961281941706781
+      },
+      {
+        "requested_height_m": 0.24,
+        "requested_alpha_rad": 0,
+        "constraint_and_target_residual_m": 7.521760991835436e-15,
+        "joint_positions": {
+          "ljoint1": 0.3063345893655851,
+          "llink1child1joint": -0.5715269265506769,
+          "lwheel": 0.0,
+          "ljoint4": -0.624812861479376,
+          "llink4child1joint": 0.5715265035897714,
+          "llink4child2joint": -0.21190627750933616,
+          "llink4child3joint": 0.5715277343193583,
+          "rjoint1": -0.3063345893655917,
+          "rlink1child1joint": 0.5715269265506792,
+          "rwheel": 0.0,
+          "rjoint4": 0.6248128614793352,
+          "rlink4child1joint": -0.5715265035897343,
+          "rlink4child2joint": 0.2119062775092853,
+          "rlink4child3joint": -0.5715277343193026
+        },
+        "motor_q": [
+          0.3063345893655851,
+          -0.624812861479376,
+          0.0,
+          -0.3063345893655917,
+          0.6248128614793352,
+          0.0
+        ],
+        "mjcf_leg_length_m": [
+          0.23999999999999283,
+          0.23999999999999327
+        ],
+        "controller_leg_length_m": [
+          0.24721404910087585,
+          0.24721404910087585
+        ],
+        "controller_alpha_rad": [
+          0.02923905849456787,
+          0.02923905849456787
+        ],
+        "controller_geometry_valid": [
+          true,
+          true
+        ],
+        "calibrated_length_m": [
+          0.2400003969669342,
+          0.2400003969669342
+        ],
+        "calibrated_alpha_rad": [
+          1.3113021850585938e-06,
+          1.3113021850585938e-06
+        ],
+        "vmc_jacobian_max_error": 7.33202071057093e-07,
+        "mjcf_spring_generalized": [
+          83.55374436123137,
+          -6.957240098698263e-10
+        ],
+        "controller_spring_axis_force": 83.55390167236328,
+        "supported_mass_kg": 15.518916213338077,
+        "locked_roll_inertia_kg_m2": 0.5085439121289597
+      },
+      {
+        "requested_height_m": 0.3,
+        "requested_alpha_rad": 0,
+        "constraint_and_target_residual_m": 6.827871601444713e-15,
+        "joint_positions": {
+          "ljoint1": 0.5049897975330802,
+          "llink1child1joint": -0.8886019225881955,
+          "lwheel": 0.0,
+          "ljoint4": -0.8234672510391932,
+          "llink4child1joint": 0.888600505493738,
+          "llink4child2joint": -0.4487452681333653,
+          "llink4child3joint": 0.8886028818080262,
+          "rjoint1": -0.5049897975330842,
+          "rlink1child1joint": 0.8886019225881989,
+          "rwheel": 0.0,
+          "rjoint4": 0.8234672510392144,
+          "rlink4child1joint": -0.8886005054937638,
+          "rlink4child2joint": 0.4487452681333915,
+          "rlink4child3joint": -0.8886028818080551
+        },
+        "motor_q": [
+          0.5049897975330802,
+          -0.8234672510391932,
+          0.0,
+          -0.5049897975330842,
+          0.8234672510392144,
+          0.0
+        ],
+        "mjcf_leg_length_m": [
+          0.29999999999999316,
+          0.2999999999999938
+        ],
+        "controller_leg_length_m": [
+          0.30856597423553467,
+          0.30856597423553467
+        ],
+        "controller_alpha_rad": [
+          0.02923870086669922,
+          0.02923870086669922
+        ],
+        "controller_geometry_valid": [
+          true,
+          true
+        ],
+        "calibrated_length_m": [
+          0.30000030994415283,
+          0.30000030994415283
+        ],
+        "calibrated_alpha_rad": [
+          9.5367431640625e-07,
+          9.5367431640625e-07
+        ],
+        "vmc_jacobian_max_error": 1.3950040733679003e-06,
+        "mjcf_spring_generalized": [
+          107.04577427304324,
+          1.198582903814842e-10
+        ],
+        "controller_spring_axis_force": 107.04584503173828,
+        "supported_mass_kg": 15.518916213338077,
+        "locked_roll_inertia_kg_m2": 0.5233192038826294
+      },
+      {
+        "requested_height_m": 0.21,
+        "requested_alpha_rad": 0.12,
+        "constraint_and_target_residual_m": 3.191891195797325e-15,
+        "joint_positions": {
+          "ljoint1": 0.09063503013614,
+          "llink1child1joint": -0.4307975526833128,
+          "lwheel": 0.0,
+          "ljoint4": -0.6491135777870214,
+          "llink4child1joint": 0.43079738332924167,
+          "llink4child2joint": -0.12184670300894715,
+          "llink4child3joint": 0.43079819890208604,
+          "rjoint1": -0.09063503013614228,
+          "rlink1child1joint": 0.4307975526833151,
+          "rwheel": 0.0,
+          "rjoint4": 0.6491135777870329,
+          "rlink4child1joint": -0.43079738332924983,
+          "rlink4child2joint": 0.12184670300894827,
+          "rlink4child3joint": -0.4307981989020954
+        },
+        "motor_q": [
+          0.09063503013614,
+          -0.6491135777870214,
+          0.0,
+          -0.09063503013614228,
+          0.6491135777870329,
+          0.0
+        ],
+        "mjcf_leg_length_m": [
+          0.21152112543762472,
+          0.21152112543762516
+        ],
+        "controller_leg_length_m": [
+          0.21803522109985352,
+          0.21803522109985352
+        ],
+        "controller_alpha_rad": [
+          0.1492394208908081,
+          0.1492394208908081
+        ],
+        "controller_geometry_valid": [
+          true,
+          true
+        ],
+        "calibrated_length_m": [
+          0.21152158081531525,
+          0.21152158081531525
+        ],
+        "calibrated_alpha_rad": [
+          0.12000143527984619,
+          0.12000143527984619
+        ],
+        "vmc_jacobian_max_error": 6.886494108293562e-07,
+        "mjcf_spring_generalized": [
+          72.29606168146466,
+          9.391487007738269e-10
+        ],
+        "controller_spring_axis_force": 72.29623413085938,
+        "supported_mass_kg": 15.518916213338077,
+        "locked_roll_inertia_kg_m2": 0.49930950288879195
+      },
+      {
+        "requested_height_m": 0.27,
+        "requested_alpha_rad": -0.12,
+        "constraint_and_target_residual_m": 7.018607917075315e-12,
+        "joint_positions": {
+          "ljoint1": 0.5317135895694654,
+          "llink1child1joint": -0.7361881537406766,
+          "lwheel": 0.0,
+          "ljoint4": -0.6101914810894428,
+          "llink4child1joint": 0.7361872891959027,
+          "llink4child2joint": -0.33047050048405663,
+          "llink4child3joint": 0.7361890743050842,
+          "rjoint1": -0.5317135895693531,
+          "rlink1child1joint": 0.7361881537405961,
+          "rwheel": 0.0,
+          "rjoint4": 0.6101914810883123,
+          "rlink4child1joint": -0.7361872891945093,
+          "rlink4child2joint": 0.33047050048280036,
+          "rlink4child3joint": -0.7361890743039271
+        },
+        "motor_q": [
+          0.5317135895694654,
+          -0.6101914810894428,
+          0.0,
+          -0.5317135895693531,
+          0.6101914810883123,
+          0.0
+        ],
+        "mjcf_leg_length_m": [
+          0.2719557326984878,
+          0.27195573269847256
+        ],
+        "controller_leg_length_m": [
+          0.2799087464809418,
+          0.2799087464809418
+        ],
+        "controller_alpha_rad": [
+          -0.09076106548309326,
+          -0.09076106548309326
+        ],
+        "controller_geometry_valid": [
+          true,
+          true
+        ],
+        "calibrated_length_m": [
+          0.27195608615875244,
+          0.27195608615875244
+        ],
+        "calibrated_alpha_rad": [
+          -0.11999881267547607,
+          -0.11999881267547607
+        ],
+        "vmc_jacobian_max_error": 1.0298253365625953e-06,
+        "mjcf_spring_generalized": [
+          96.31775084287372,
+          -4.870420361275343e-10
+        ],
+        "controller_spring_axis_force": 96.31785583496094,
+        "supported_mass_kg": 15.518916213338077,
+        "locked_roll_inertia_kg_m2": 0.519670021015089
+      }
+    ],
+    "note": "Constrained kinematic audit, not a closed-loop locomotion performance test"
+  }
+}

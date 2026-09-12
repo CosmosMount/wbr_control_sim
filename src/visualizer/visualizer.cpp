@@ -27,13 +27,19 @@ const groups=[
 {id:'cmd',title:'Command / Odometry',series:[['cmd_x','cmd x','a'],['x','odom x','b'],['cmd_v','cmd v','c'],['v','odom v','d']]},
 {id:'leg',title:'Leg Geometry',series:[['l_len','left len','a'],['r_len','right len','b'],['l_phi','left phi','c'],['r_phi','right phi','d']]},
 {id:'spring',title:'Gas Spring / Contact',series:[['l_fs','left Fs','a'],['r_fs','right Fs','b'],['l_n','left N','c'],['r_n','right N','d']]},
+{id:'contact_si',title:'Contact estimate / SI derivative (shadow)',series:[['l_n','left legacy','a'],['r_n','right legacy','b'],['l_n_corrected','left SI','c'],['r_n_corrected','right SI','d']]},
+{id:'allocation',title:'Requested / Feasible Axial Force',series:[['Tl0','left requested','a'],['Tr0','right requested','b'],['applied_l_force','left feasible','c'],['applied_r_force','right feasible','d']]},
 {id:'force',title:'Virtual Force / Wheel Torque',series:[['Tl0','left F','a'],['Tr0','right F','b'],['Twl','left Tw','c'],['Twr','right Tw','d']]},
+{id:'leso',title:'LESO Acceleration Disturbance',series:[['leso_h','height m/s^2','a'],['leso_roll','roll rad/s^2','b']]},
+{id:'mpc',title:'MPC Solver',series:[['mpc_solve_us','solve us','a'],['mpc_iterations','iterations','b']]},
+{id:'mpc_force',title:'Support Candidate (total vertical force, N)',series:[['mpc_left','left','a'],['mpc_right','right','b']]},
+{id:'mpc_residual',title:'MPC Residuals / Activation',series:[['mpc_primal','primal','a'],['mpc_dual','dual','b'],['support_blend','blend','c'],['support_rate_override','hard-bound override','d']]},
 {id:'motor',title:'Motor Torque',series:[['m0','ljoint1','a'],['m1','ljoint4','b'],['m3','rjoint1','c'],['m4','rjoint4','d']]}
 ];const colors={a:'#5eead4',b:'#fbbf24',c:'#93c5fd',d:'#f472b6'},N=420,data=[],grid=document.getElementById('grid');
 for(const g of groups){const s=document.createElement('section');s.innerHTML=`<h2>${g.title}</h2><canvas></canvas><div class="readout"></div>`;grid.appendChild(s);g.canvas=s.querySelector('canvas');g.ctx=g.canvas.getContext('2d');g.readout=s.querySelector('.readout')}
 function number(o,k){return Number(o[k]??0)}function resize(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d)}
 function draw(g){const c=g.canvas,ctx=g.ctx;resize(c);const w=c.width,h=c.height,p=30;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#303844';for(let i=0;i<5;i++){const y=p+(h-2*p)*i/4;ctx.beginPath();ctx.moveTo(p,y);ctx.lineTo(w-8,y);ctx.stroke()}let v=[];for(const [k] of g.series)for(const d of data)v.push(number(d,k));let lo=Math.min(...v,0),hi=Math.max(...v,0);if(!isFinite(lo)||hi-lo<1e-6){lo=-1;hi=1}const pad=(hi-lo)*.08;lo-=pad;hi+=pad;ctx.fillStyle='#9aa7b7';ctx.font=`${11*(devicePixelRatio||1)}px system-ui`;ctx.fillText(hi.toFixed(2),4,p);ctx.fillText(lo.toFixed(2),4,h-p);for(const [k,,cl] of g.series){ctx.strokeStyle=colors[cl];ctx.lineWidth=2*(devicePixelRatio||1);ctx.beginPath();data.forEach((d,i)=>{const x=p+(w-p-8)*i/Math.max(1,N-1),y=h-p-(number(d,k)-lo)*(h-2*p)/(hi-lo);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}g.readout.innerHTML=g.series.map(([k,l,cl])=>`<span class="${cl}">${l}: ${number(data.at(-1)||{},k).toFixed(4)}</span>`).join(' · ')}
-function redraw(){for(const g of groups)draw(g)}addEventListener('resize',redraw);const es=new EventSource('/events');es.onopen=()=>status.textContent='live';es.onerror=()=>status.textContent='disconnected';es.onmessage=e=>{const o=JSON.parse(e.data);data.push(o);while(data.length>N)data.shift();time.textContent=`t=${Number(o.time||0).toFixed(3)} fsm=${o.fsm} move=${o.cmd_move}`;redraw()};
+function redraw(){for(const g of groups)draw(g)}addEventListener('resize',redraw);const statusEl=document.getElementById('status'),timeEl=document.getElementById('time'),es=new EventSource('/events');es.onopen=()=>statusEl.textContent='live';es.onerror=()=>statusEl.textContent='disconnected';es.onmessage=e=>{const o=JSON.parse(e.data);data.push(o);while(data.length>N)data.shift();timeEl.textContent=`t=${Number(o.time||0).toFixed(3)} fsm=${o.fsm} move=${o.cmd_move} valid=${o.data_valid} wheel_obs=${o.wheel_observation} mpc=${o.mpc_status} active=${o.support_active}`;redraw()};
 </script></body></html>)HTML";
 }
 
@@ -63,7 +69,23 @@ std::string json(const telemetry& t)
                   t.l_len, t.r_len, t.l_alpha, t.r_alpha, t.l_phi, t.r_phi, t.l_n, t.r_n, t.n_total,
                   t.l_fs, t.r_fs, t.Tl0, t.Tr0, t.Twl, t.Twr, t.motor_tau[0], t.motor_tau[1],
                   t.motor_tau[3], t.motor_tau[4], static_cast<unsigned>(t.fsm), t.cmd_move ? 1 : 0);
-    return buffer;
+    char diagnostics[1536];
+    std::snprintf(diagnostics, sizeof(diagnostics),
+                  ",\"data_valid\":%d,\"wheel_observation\":%d,\"velocity_variance\":%.6f,"
+                  "\"cmd_a\":%.6f,\"l_n_corrected\":%.6f,\"r_n_corrected\":%.6f,"
+                  "\"applied_l_force\":%.6f,\"applied_r_force\":%.6f,"
+                  "\"leso_h\":%.6f,\"leso_roll\":%.6f,\"mpc_left\":%.6f,\"mpc_right\":%.6f,"
+                  "\"mpc_status\":%u,\"mpc_iterations\":%d,\"mpc_solve_us\":%.3f,"
+                  "\"mpc_primal\":%.6f,\"mpc_dual\":%.6f,\"support_active\":%d,\"support_blend\":%.6f,\"support_rate_override\":%d}",
+                  t.data_valid ? 1 : 0, t.wheel_observation ? 1 : 0, t.velocity_variance, t.cmd_a,
+                  t.l_n_corrected, t.r_n_corrected, t.applied_l_force, t.applied_r_force,
+                  t.support.disturbance[0], t.support.disturbance[1], t.support.force[0], t.support.force[1],
+                  static_cast<unsigned>(t.support.status), t.support.iterations, t.support.solve_us,
+                  t.support.primal, t.support.dual, t.support.applied ? 1 : 0, t.support.blend,
+                  t.support.rate_override ? 1 : 0);
+    std::string result(buffer);
+    result.pop_back();
+    return result + diagnostics;
 }
 
 }  // namespace

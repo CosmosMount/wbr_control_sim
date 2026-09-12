@@ -40,10 +40,14 @@ public:
     void reset();
 
     chassis_state state() const;
+    bool wheel_observation_valid() const;
+    const support_result& support_diagnostics() const { return support_.diagnostics(); }
 
     void step(const fsm_inputs& in, fsm_outputs& out);
 
 private:
+    void support(const fsm_inputs& in, float common, float fl[2], float fr[2]);
+    std::uint32_t ticks(float milliseconds) const;
     void step_relax(const fsm_inputs& in, fsm_outputs& out, float pitch, float fl[2], float fr[2], float& twl,
                     float& twr);
 
@@ -67,6 +71,7 @@ private:
     chassis_config cfg_ = k_default_chassis;
     chassis_state state_ = chassis_state::relax;
     lqr_solver lqr_;
+    support_controller support_{};
     pid roll_pd_{k_default_chassis.fsm_pid.roll};
     slope len_slope_{0.16f, 0.0002f};
     float ref_x_[10] = {};
@@ -81,6 +86,11 @@ private:
     std::uint32_t jump_ticks_ = 0;
     std::uint32_t jump_air_ticks_ = 0;
     float jump_yaw_ = 0.0f;
+    float jump_x_ = 0.0f;
+    float jump_v_ = 0.0f;
+    bool jump_retracting_ = false;
+    float state_seconds_ = 0.0f;
+    bool fault_latched_ = false;
 };
 
 }  // namespace controller

@@ -1,6 +1,7 @@
 #include "wbr_control/controller/leg.hpp"
 
 #include <cmath>
+#include <limits>
 
 namespace controller
 {
@@ -94,6 +95,10 @@ link_solver::link_solver(bool reverse, int j1_motor_idx, int j4_motor_idx, const
 
 void link_solver::solve(float pitch, float dpitch, float az, const motor_feedback& j1, const motor_feedback& j4)
 {
+        valid_ = false;
+        const float inputs[] = {pitch, dpitch, az, j1.q, j1.dq, j1.tau, j4.q, j4.dq, j4.tau};
+        for (float value : inputs)
+            if (!std::isfinite(value)) { reset_tracking(); return; }
         const float j1_q = j1.q - cfg_.motor_zero_rad[j1_motor_idx_];
         const float j4_q = j4.q - cfg_.motor_zero_rad[j4_motor_idx_];
 
@@ -105,6 +110,7 @@ void link_solver::solve(float pitch, float dpitch, float az, const motor_feedbac
         const float joint4_tor = reverse_ ? (-j4.tau) : j4.tau;
 
         resolve(phi1, phi4);
+        if (!valid_) { reset_tracking(); return; }
 
         const float qdot[2] = {dphi1, dphi4};
         float xdot[2] = {};
@@ -147,6 +153,20 @@ void link_solver::solve(float pitch, float dpitch, float az, const motor_feedbac
         const float zw = (az - k_gravity) - ddlen * cos_alpha + 2.0f * dlen_ * dalpha_ * sin_alpha +
                          len_ * ddalpha * sin_alpha + len_ * dalpha_ * dalpha_ * cos_alpha;
         n_ = p + cfg_.mwheel * k_gravity + cfg_.mwheel * zw;
+        const float dt = cfg_.control_dt;
+        if (derivative_init_)
+        {
+            const float gain = dt / (cfg_.contact_filter_tau + dt);
+            ddlen_filtered_ += gain * (ddlen / dt - ddlen_filtered_);
+            ddalpha_filtered_ += gain * (ddalpha / dt - ddalpha_filtered_);
+        }
+        derivative_init_ = true;
+        const float zw_corrected = (az - k_gravity) - ddlen_filtered_ * cos_alpha +
+            2.0f * dlen_ * dalpha_ * sin_alpha + len_ * ddalpha_filtered_ * sin_alpha +
+            len_ * dalpha_ * dalpha_ * cos_alpha;
+        n_corrected_ = p + cfg_.mwheel * (k_gravity + zw_corrected);
+        const float solved[] = {len_, dlen_, phi_, dphi_, alpha_, dalpha_, fs_, n_, n_corrected_, freal_, treal_hip_};
+        for (float value : solved) valid_ = valid_ && std::isfinite(value);
 
         neutral_ = std::fabs(alpha_) < 0.5f;
         flat_ = (phi_ >= 2.5f && phi_ <= 3.1f);
@@ -163,18 +183,25 @@ void link_solver::reset_tracking()
         phi_init_ = false;
         fs_ = 0.0f;
         n_ = 0.0f;
+        n_corrected_ = 0.0f;
+        derivative_init_ = false;
+        ddlen_filtered_ = ddalpha_filtered_ = 0.0f;
         flat_ = false;
         neutral_ = false;
     }
 
 void link_solver::vmc_cal(const float f[2], float t[2]) const
 {
+        if (!valid_ || !std::isfinite(f[0]) || !std::isfinite(f[1])) { t[0] = t[1] = 0.0f; return; }
         t[0] = jt_mat_[0] * f[0] + jt_mat_[1] * f[1];
         t[1] = jt_mat_[2] * f[0] + jt_mat_[3] * f[1];
     }
 
 void link_solver::resolve(float phi1, float phi4)
 {
+        valid_ = false;
+        if (!std::isfinite(cfg_.control_dt) || cfg_.control_dt <= 0.0f || cfg_.control_dt > 0.02f ||
+            cfg_.l1 <= 0.0f || cfg_.l2 <= 0.0f) return;
         phi1_ = phi1;
         phi4_ = phi4;
 
@@ -189,7 +216,9 @@ void link_solver::resolve(float phi1, float phi4)
         const float b0 = 2.0f * cfg_.l2 * ydb;
         const float c0 = xdb * xdb + ydb * ydb;
 
-        u2_ = 2.0f * std::atan2(b0 + std::sqrt(a0 * a0 + b0 * b0 - c0 * c0), a0 + c0);
+        const float radicand = a0 * a0 + b0 * b0 - c0 * c0;
+        if (!std::isfinite(radicand) || radicand <= 1e-10f) return;
+        u2_ = 2.0f * std::atan2(b0 + std::sqrt(radicand), a0 + c0);
 
         coor_b_[0] = cfg_.l1 * cos1;
         coor_b_[1] = cfg_.l1 * sin1;
@@ -209,6 +238,8 @@ void link_solver::resolve(float phi1, float phi4)
         const float cos02 = std::cos(phi_kin_ - u2_);
         const float sin03 = std::sin(phi_kin_ - u3_);
         const float sin02 = std::sin(phi_kin_ - u2_);
+        if (len_kin_ < 1e-4f || std::fabs(sin32) < 0.01f ||
+            std::fabs(sin12) < 0.01f || std::fabs(sin34) < 0.01f) return;
 
         j_mat_[0] = cfg_.l1 * sin03 * sin12 / sin32;
         j_mat_[1] = cfg_.l1 * sin02 * sin34 / sin32;
@@ -224,6 +255,9 @@ void link_solver::resolve(float phi1, float phi4)
         jt_inv_mat_[1] = cos03 / (sin34 * cfg_.l1);
         jt_inv_mat_[2] = sin02 * len_kin_ / (sin12 * cfg_.l1);
         jt_inv_mat_[3] = -sin03 * len_kin_ / (sin34 * cfg_.l1);
+        valid_ = true;
+        for (int i = 0; i < 4; ++i)
+            valid_ = valid_ && std::isfinite(j_mat_[i]) && std::isfinite(jt_inv_mat_[i]);
 
     }
 
@@ -242,7 +276,7 @@ void link_solver::calc_spring_force(float dphi1, float dphi4)
 
         const float dpqx = qx - px;
         const float dpqy = qy - py;
-        const float ls = std::sqrt(dpqx * dpqx + dpqy * dpqy);
+        const float ls = std::sqrt(dpqx * dpqx + dpqy * dpqy + cfg_.spring_transverse_span*cfg_.spring_transverse_span);
         if (ls < 1e-5f)
         {
             fs_ = 0.0f;
@@ -372,14 +406,77 @@ float leg_controller::len_control(float ref)
 
 void leg_controller::apply_torque(const float f[2], float tw, float& j1_tau, float& j4_tau, float& wheel_tau) const
 {
-        float t[2] = {};
-        link_.vmc_cal(f, t);
+        float t[2] = {}, applied[2] = {};
+        if (!std::isfinite(tw) || !link_.allocate(f, cfg_.thip_max, t, applied))
+        { j1_tau = j4_tau = wheel_tau = 0.0f; return; }
         j1_tau = clamp(t[0], -cfg_.thip_max, cfg_.thip_max) * hip_sign();
         j4_tau = clamp(t[1], -cfg_.thip_max, cfg_.thip_max) * hip_sign();
         wheel_tau = clamp(tw, -cfg_.twheel_max, cfg_.twheel_max) * wheel_sign();
+}
+
+bool link_solver::allocate(const float requested[2], float limit, float torque[2], float applied[2]) const
+{
+    torque[0] = torque[1] = applied[0] = applied[1] = 0.0f;
+    if (!valid_ || !std::isfinite(requested[0]) || !std::isfinite(requested[1]) ||
+        !std::isfinite(limit) || limit <= 0.0f) return false;
+    // Keep the requested hip torque whenever any axial force can realize it.
+    // Otherwise find the largest feasible hip fraction; the feasible set is convex.
+    auto interval = [&](float hip, float& lo, float& hi) {
+        lo = -std::numeric_limits<float>::max();
+        hi = std::numeric_limits<float>::max();
+        for (int i = 0; i < 2; ++i)
+        {
+            const float a = jt_mat_[2*i], b = jt_mat_[2*i+1] * hip;
+            if (std::fabs(a) < 1e-7f) { if (std::fabs(b) > limit) return false; continue; }
+            float low = (-limit - b) / a, high = (limit - b) / a;
+            if (low > high) std::swap(low, high);
+            lo = std::max(lo, low); hi = std::min(hi, high);
+        }
+        return lo <= hi;
+    };
+    float lo, hi;
+    applied[1] = requested[1];
+    if (!interval(applied[1], lo, hi))
+    {
+        float lower = 0.0f, upper = 1.0f;
+        for (int i = 0; i < 20; ++i)
+        {
+            const float mid = (lower + upper) * 0.5f;
+            if (interval(requested[1] * mid, lo, hi)) lower = mid; else upper = mid;
+        }
+        applied[1] = requested[1] * lower;
+        if (!interval(applied[1], lo, hi)) return false;
     }
+
+    applied[0] = clamp(requested[0], lo, hi);
+    vmc_cal(applied, torque);
+    for (int i = 0; i < 2; ++i)
+        if (!std::isfinite(torque[i])) { torque[0] = torque[1] = 0.0f; return false; }
+    return true;
+}
+
+void link_solver::generalized_from_torque(const float torque[2], float force[2]) const
+{
+    force[0] = force[1] = 0.0f;
+    if (valid_ && std::isfinite(torque[0]) && std::isfinite(torque[1])) vmc_rev_cal(force, torque);
+}
 
 void leg_controller::tune_len_pd(float kp, float ki, float kd)
 { len_pd_.tuning(kp, ki, kd); }
+
+bool link_solver::axis_force_limits(float hip, float limit, float& lower, float& upper) const
+{
+    lower = -std::numeric_limits<float>::max(); upper = std::numeric_limits<float>::max();
+    if (!valid_ || !std::isfinite(hip) || !std::isfinite(limit) || limit <= 0) return false;
+    for (int i = 0; i < 2; ++i)
+    {
+        const float a = jt_mat_[2*i], b = jt_mat_[2*i+1]*hip;
+        if (std::fabs(a) < 1e-7f) { if (std::fabs(b) > limit) return false; continue; }
+        float lo = (-limit-b)/a, hi = (limit-b)/a;
+        if (lo > hi) std::swap(lo,hi);
+        lower = std::max(lower,lo); upper = std::min(upper,hi);
+    }
+    return lower <= upper;
+}
 
 }  // namespace controller

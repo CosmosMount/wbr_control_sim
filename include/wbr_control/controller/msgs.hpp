@@ -42,6 +42,7 @@ struct msg_cmd_t
 {
     float x = 0.0f;
     float v = 0.0f;
+    float a = 0.0f;
     float len = 0.16f;
     float yaw = 0.0f;
     float dyaw = 0.0f;
@@ -49,6 +50,7 @@ struct msg_cmd_t
     bool spin = false;
     bool jump = false;
     bool stair = false;
+    bool stop = false; // Explicit enable-latch OFF edge also interrupts a standalone jump.
 };
 
 struct msg_ctrl_t

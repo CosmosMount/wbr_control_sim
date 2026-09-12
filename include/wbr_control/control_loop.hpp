@@ -21,6 +21,15 @@ struct telemetry
     float x = 0.0f;
     float v = 0.0f;
     float az = 0.0f;
+    float velocity_variance = 0.0f;
+    float cmd_a = 0.0f;
+    float l_n_corrected = 0.0f;
+    float r_n_corrected = 0.0f;
+    float applied_l_force = 0.0f;
+    float applied_r_force = 0.0f;
+    bool data_valid = true;
+    bool wheel_observation = false;
+    controller::support_result support{};
     float cmd_x = 0.0f;
     float cmd_v = 0.0f;
     float cmd_len = 0.0f;
@@ -60,6 +69,7 @@ robot_sdk::low_command run_controller(
     controller::leg_controller& right,
     controller::odometry& odometry,
     controller::chassis_fsm& fsm,
-    telemetry* trace = nullptr);
+    telemetry* trace = nullptr,
+    bool data_valid = true);
 
 }  // namespace wbr_control

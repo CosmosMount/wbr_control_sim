@@ -1,0 +1,4 @@
+numpy==2.4.0
+scipy==1.18.1
+mujoco==3.13.0
+PyYAML==6.0.3

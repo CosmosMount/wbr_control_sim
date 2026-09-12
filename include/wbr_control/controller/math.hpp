@@ -17,15 +17,11 @@ inline float clamp(float v, float lo, float hi)
 
 inline float loop_clamp(float v, float lo, float hi)
 {
-    while (v > hi)
-    {
-        v -= hi - lo;
-    }
-    while (v < lo)
-    {
-        v += hi - lo;
-    }
-    return v;
+    if (!std::isfinite(v) || !(hi > lo)) return std::nanf("");
+    if (v >= lo && v <= hi) return v;
+    float wrapped = std::fmod(v - lo, hi - lo);
+    if (wrapped < 0.0f) wrapped += hi - lo;
+    return wrapped + lo;
 }
 
 inline void quat_rotate_vec(const float q[4], const float v[3], float out[3])

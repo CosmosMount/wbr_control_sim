@@ -1,6 +1,7 @@
 #pragma once
 
 #include "wbr_control/controller/msgs.hpp"
+#include "wbr_control/controller/support_control.hpp"
 
 #include <cstdint>
 
@@ -86,16 +87,26 @@ struct chassis_config
     // frames: (x, z), metres.
     float spring_p1[2] = {-0.0124237864f, -0.0458464778f};
     float spring_p2[2] = {0.04321618f, -0.02514666f};
+    float spring_transverse_span = 0.0f;
     float alpha_eq_coeff[3] = {0.280918f, -1.101757f, 1.232768f};
     // Centrifugal acceleration compensation used by the target STM32 controller.
     float imu_offset_x = 0.2f;
     float control_dt = 0.001f;
     float max_cmd_velocity = 0.8f;
     float max_cmd_yaw_rate = 1.5f;
+    float max_cmd_accel = 1.0f;       // m/s^2
+    float max_cmd_decel = 1.5f;       // m/s^2, also used on reversal
+    float max_cmd_yaw_accel = 0.6f;   // rad/s^2
+    float max_position_error = 0.25f; // m, bounds blocked-motion windup
+    // Optional experiments; require closed-loop validation on this robot.
+    float lqr_blend_width = 0.0f;    // m; zero retains LOW/HIGH mode selection
+    bool height_projection = false;
+    float contact_filter_tau = 0.02f; // s; corrected force is telemetry only initially
     bool force_relax = false;
     leg_pid_config leg_pid{};
     fsm_pid_config fsm_pid{};
     fsm_guards fsm{};
+    support_config advanced_support{};
 
     // Motor mechanical zero offsets (rad), indexed like msg_raw_state_t::motors[]
     // Order: 0 ljoint1, 1 ljoint4, 2 lwheel, 3 rjoint1, 4 rjoint4, 5 rwheel

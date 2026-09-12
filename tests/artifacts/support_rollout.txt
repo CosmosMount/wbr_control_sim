@@ -1,0 +1,7 @@
+equilibrium status=1 it=1 residual=(0,1.0002e-07) us=14
+step status=1 it=41 residual=(0.0005997,0.0019731) us=303 F=91.075
+MPC=1 LESO=0 height_error=0.001767 roll_error=0.001329 d=(0.000,0.000) solved=400 non_solved=0 max_us=243
+MPC=1 LESO=1 height_error=0.000001 roll_error=0.000000 d=(0.800,1.000) solved=400 non_solved=0 max_us=277
+MPC=0 LESO=0 height_error=0.010002 roll_error=0.016667 d=(0.000,0.000) solved=0 non_solved=400 max_us=0
+MPC=0 LESO=1 height_error=0.000001 roll_error=0.000000 d=(0.800,1.000) solved=0 non_solved=400 max_us=0
+PASS: support MPC/LESO tests

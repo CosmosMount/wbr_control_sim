@@ -28,9 +28,23 @@ robot_sdk::low_command run_controller(const robot_sdk::low_state& state, const r
                                       controller::command_fusion& fusion, controller::msg_pendulum_t& pendulum,
                                       controller::leg_controller& left, controller::leg_controller& right,
                                       controller::odometry& odometry, controller::chassis_fsm& fsm,
-                                      telemetry* trace)
+                                      telemetry* trace, bool data_valid)
 {
     const float dt = cfg.chassis.control_dt;
+    for (int i = 0; i < 3; ++i)
+        data_valid = data_valid && std::isfinite(state.imu.accel[i]) && std::isfinite(state.imu.gyro[i]);
+    for (int i = 0; i < 6; ++i)
+        data_valid = data_valid && std::isfinite(state.motors[i].q) && std::isfinite(state.motors[i].dq) &&
+                     std::isfinite(state.motors[i].tau_est);
+    if (!data_valid || !std::isfinite(dt) || dt <= 0.0f || dt > 0.02f)
+    {
+        mahony.reset(); fusion.reset(cfg.chassis); odometry.reset(); fsm.reset();
+        left.relax(); right.relax(); pendulum = {};
+        robot_sdk::low_command stopped{};
+        stopped.num_motors = 6;
+        if (trace) { *trace = {}; trace->data_valid = false; trace->time = std::isfinite(state.time) ? state.time : 0.0; }
+        return stopped;
+    }
     float accel[3] = {state.imu.accel[0], state.imu.accel[1], state.imu.accel[2]};
     accel[0] += cfg.chassis.imu_offset_x * state.imu.gyro[2] * state.imu.gyro[2];
     mahony.update(state.imu.gyro[0], state.imu.gyro[1], state.imu.gyro[2], accel[0], accel[1], accel[2], dt);
@@ -41,8 +55,9 @@ robot_sdk::low_command run_controller(const robot_sdk::low_state& state, const r
 
     const float vl = state.motors[2].dq * cfg.chassis.rwheel * left.wheel_sign();
     const float vr = state.motors[5].dq * cfg.chassis.rwheel * right.wheel_sign();
-    odometry.update(ins.quaternion, ins.accel, (vl + vr) * 0.5f, ins.total_yaw, dt);
-    if (fsm.state() != controller::chassis_state::normal) odometry.reset();
+    if (fsm.state() == controller::chassis_state::relax) odometry.reset();
+    const bool wheel_observation = fsm.wheel_observation_valid();
+    odometry.update(ins.quaternion, ins.accel, (vl + vr) * 0.5f, ins.total_yaw, dt, wheel_observation);
 
     auto feedback = [&state](int i) {
         return controller::motor_feedback{state.motors[i].q, state.motors[i].dq, state.motors[i].tau_est};
@@ -59,10 +74,14 @@ robot_sdk::low_command run_controller(const robot_sdk::low_state& state, const r
     controller::fsm_inputs inputs{ins, command, odom, left, right};
     std::memcpy(inputs.observed_x, observed, sizeof(observed));
     inputs.n_total = left.link().n_ + right.link().n_;
+    inputs.chassis_dead = !left.link().valid() || !right.link().valid();
 
     controller::fsm_outputs output{};
+    const auto previous_state = fsm.state();
     fsm.step(inputs, output);
     pendulum = output.pendulum;
+    if (inputs.chassis_dead || (previous_state != controller::chassis_state::relax &&
+                               fsm.state() == controller::chassis_state::relax)) fusion.reset(cfg.chassis);
 
     robot_sdk::low_command result{};
     result.num_motors = 6;
@@ -73,6 +92,20 @@ robot_sdk::low_command run_controller(const robot_sdk::low_state& state, const r
 
     if (trace)
     {
+        trace->data_valid = !inputs.chassis_dead;
+        trace->support = fsm.support_diagnostics();
+        trace->wheel_observation = wheel_observation;
+        trace->velocity_variance = odometry.velocity_variance();
+        trace->cmd_a = command.a;
+        trace->l_n_corrected = left.link().n_corrected_;
+        trace->r_n_corrected = right.link().n_corrected_;
+        const float left_t[2] = {result.motors[0].tau * left.hip_sign(), result.motors[1].tau * left.hip_sign()};
+        const float right_t[2] = {result.motors[3].tau * right.hip_sign(), result.motors[4].tau * right.hip_sign()};
+        float allocated_f[2] = {};
+        left.link().generalized_from_torque(left_t, allocated_f);
+        trace->applied_l_force = allocated_f[0];
+        right.link().generalized_from_torque(right_t, allocated_f);
+        trace->applied_r_force = allocated_f[0];
         trace->time = state.time;
         trace->pitch = ins.pitch;
         trace->gyro_p = ins.gyro_p;

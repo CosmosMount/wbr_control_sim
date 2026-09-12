@@ -75,6 +75,11 @@ public:
     void reset_tracking();
 
     void vmc_cal(const float f[2], float t[2]) const;
+    bool valid() const { return valid_; }
+    // Input is net motor generalized force (spring already subtracted once).
+    bool allocate(const float requested[2], float limit, float torque[2], float applied[2]) const;
+    void generalized_from_torque(const float torque[2], float force[2]) const;
+    bool axis_force_limits(float hip, float limit, float& lower, float& upper) const;
 
     float phi_ = 0.0f;
     float dphi_ = 0.0f;
@@ -84,6 +89,7 @@ public:
     float len_ = 0.0f;
     float dlen_ = 0.0f;
     float n_ = 0.0f;
+    float n_corrected_ = 0.0f; // SI filtered derivative estimate, shadow until thresholds are calibrated.
     float freal_ = 0.0f;
     float treal_hip_ = 0.0f;
     float fs_ = 0.0f;
@@ -120,6 +126,10 @@ private:
     float prev_dalpha_ = 0.0f;
     float last_phi_ = 0.0f;
     bool phi_init_ = false;
+    bool valid_ = false;
+    bool derivative_init_ = false;
+    float ddlen_filtered_ = 0.0f;
+    float ddalpha_filtered_ = 0.0f;
 };
 
 class leg_controller

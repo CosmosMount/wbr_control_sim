@@ -1,0 +1,62 @@
+{
+  "scope": "Height/roll stand, x/y/pitch/yaw locked; cylinder contacts; hip-angle PD; no main FSM or longitudinal LQR; solver wall deadline disabled",
+  "mujoco_version": "3.13.0",
+  "step_s": 0.001,
+  "duration_s": 4,
+  "height_step_m": 0.02,
+  "external_force_N": -10,
+  "external_roll_torque_Nm": 0.4,
+  "results": [
+    {
+      "mode": "coordinated_PD",
+      "mean_height_error_last_1s_m": 0.0014374481932087082,
+      "mean_roll_error_last_1s_rad": 0.0004164501070361051,
+      "height_range_m": [
+        0.23999999999999305,
+        0.2633760642638441
+      ],
+      "max_abs_roll_rad": 0.00114422547678427,
+      "max_abs_motor_torque_Nm": 3.090996026992798,
+      "dual_contact_steps": 3998,
+      "unsolved_dual_contact_steps": 0,
+      "final_disturbance_estimate": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "mode": "MPC",
+      "mean_height_error_last_1s_m": 0.00043957087189017396,
+      "mean_roll_error_last_1s_rad": 0.00023805266057484064,
+      "height_range_m": [
+        0.23999999999999305,
+        0.26091121042682663
+      ],
+      "max_abs_roll_rad": 0.0006792806220693122,
+      "max_abs_motor_torque_Nm": 5.078977108001709,
+      "dual_contact_steps": 3998,
+      "unsolved_dual_contact_steps": 0,
+      "final_disturbance_estimate": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "mode": "MPC_LESO",
+      "mean_height_error_last_1s_m": 1.6560901206031043e-05,
+      "mean_roll_error_last_1s_rad": 2.0826356541290046e-05,
+      "height_range_m": [
+        0.23999999999999305,
+        0.2603390536294914
+      ],
+      "max_abs_roll_rad": 0.0004679811184520335,
+      "max_abs_motor_torque_Nm": 4.934544563293457,
+      "dual_contact_steps": 3998,
+      "unsolved_dual_contact_steps": 0,
+      "final_disturbance_estimate": [
+        -0.18741413950920105,
+        -0.3721836805343628
+      ]
+    }
+  ]
+}

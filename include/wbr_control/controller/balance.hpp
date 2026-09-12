@@ -31,7 +31,9 @@ public:
 
     void reset();
 
-    void update(const float quaternion[4], const float acc[3], float vel_meas, float yaw, float dt);
+    void update(const float quaternion[4], const float acc[3], float vel_meas, float yaw, float dt,
+                bool wheel_valid = true);
+    float velocity_variance() const { return p_[4]; }
 
 private:
     static constexpr float k_max_forward_accel = 12.0f;
@@ -41,8 +43,6 @@ private:
     float x_hat_[3] = {};
     float p_[9] = {10, 0, 0, 0, 10, 0, 0, 0, 10};
     float p_init_[9] = {10, 0, 0, 0, 10, 0, 0, 0, 10};
-    float q_[9] = {0.00025f, 0.00125f, 0.005f, 0.00125f, 0.005f, 0.05f, 0.005f, 0.05f, 0.5f};
-    float r_[4] = {0.1f, 0.0f, 0.0f, 50.0f};
 };
 
 class command_fusion
@@ -66,6 +66,7 @@ private:
     bool stair_prev_ = false;
     bool yaw_ref_initialized_ = false;
     bool yaw_active_prev_ = false;
+    bool planar_valid_prev_ = false;
     slope yaw_slope_{0.0f, 0.006f};
     float len_target_ = 0.16f;
 };
